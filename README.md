@@ -1,5 +1,11 @@
 # SecureFile
+
 ### A File Integrity Verification System Using Comparative Cryptographic Hashing Algorithms
+
+**Support:** If you encounter any bugs or issues while using SecureFile, please contact **@dg_drivezz on Instagram**.
+
+---
+
 
 ---
 
