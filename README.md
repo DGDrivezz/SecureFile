@@ -3,17 +3,86 @@
 
 ---
 
-# 1. How to Install and Run SecureFile
+# 1. How to Download, Install and Run SecureFile
 
-Follow these steps to run SecureFile on your computer.
+SecureFile can be used in two ways:
 
-## Requirements
+1. **Standalone EXE:** Run the application without installing Python or project dependencies.
+2. **Source Code:** Run the project using Python for development, testing, or modification.
+
+## Option A: Download and Run the Standalone EXE (Recommended)
+
+The standalone Windows executable is the easiest way to use SecureFile.
+
+### Step 1: Download the EXE
+
+1. Open the SecureFile GitHub repository.
+2. Navigate to the **Releases** section.
+3. Open the latest release.
+4. Download `SecureFile.exe`.
+
+### Step 2: Run SecureFile
+
+1. Locate the downloaded `SecureFile.exe`.
+2. Double-click the file.
+3. Wait for the application to initialize.
+4. SecureFile will open in its own desktop window.
+
+### Important Notes
+
+- Python and the project dependencies do not need to be installed separately.
+- The EXE contains the application and its required dependencies.
+- The first launch may take a little longer because bundled components are extracted temporarily.
+- A compatible Windows environment and Microsoft Edge WebView2 Runtime are required.
+- Windows may display a security warning because the executable is not digitally signed. Only run an executable obtained from the official project release.
+
+### Application Data Storage
+
+SecureFile stores its database and application files locally.
+
+On Windows, the application data directory is:
+
+```text
+%LOCALAPPDATA%\SecureFile
+```
+
+This directory stores:
+
+- SQLite database
+- Downloaded files
+- Temporary files
+- Generated reports
+
+Saved analyses are stored separately from the executable. Moving or replacing the EXE does not normally remove existing application data.
+
+---
+
+## Option B: Run Using the Source Code
+
+This option is useful for developers, testing, debugging, and modifying the project.
+
+### Requirements
 
 - Python 3.15.3
 - pip (Python package installer)
 - Windows, macOS, or Linux
 
-## Step 1: Download or Clone the Project
+### Step 1: Download or Clone the Project
+
+Open the SecureFile GitHub repository.
+
+To download the source code:
+
+1. Click the green **Code** button.
+2. Select **Download ZIP**.
+3. Extract the downloaded ZIP file.
+4. Open the extracted project folder in VS Code.
+
+Alternatively, clone the repository using Git:
+
+```powershell
+git clone GitHub repository link will be added after publication
+```
 
 Open the project folder in VS Code.
 
@@ -25,7 +94,7 @@ cd "C:\Testing Softwares\SecureFile"
 
 Change the path if your project is stored somewhere else.
 
-## Step 2: Create a Virtual Environment
+### Step 2: Create a Virtual Environment
 
 Create an isolated Python environment:
 
@@ -33,7 +102,7 @@ Create an isolated Python environment:
 python -m venv .venv
 ```
 
-## Step 3: Activate the Environment
+### Step 3: Activate the Environment
 
 For Windows PowerShell:
 
@@ -47,7 +116,7 @@ For Windows Command Prompt:
 .venv\Scripts\activate.bat
 ```
 
-## Step 4: Install Dependencies
+### Step 4: Install Dependencies
 
 Upgrade pip:
 
@@ -67,7 +136,7 @@ If you also want to run the project's tests, install the development dependencie
 python -m pip install -r requirements-dev.txt
 ```
 
-## Step 5: Run SecureFile
+### Step 5: Run SecureFile
 
 Start the application:
 
@@ -83,7 +152,7 @@ http://localhost:8501
 
 Open this address in your web browser.
 
-## Step 6: Run Tests (Optional)
+### Step 6: Run Tests (Optional)
 
 To execute the automated tests:
 
@@ -295,6 +364,7 @@ The project is organized into the following folders and files:
 SecureFile/
 │
 ├── app.py
+├── desktop.py
 │
 ├── assets/
 │   └── style.css
@@ -324,10 +394,11 @@ SecureFile/
 │   └── settings.py
 │
 ├── reports/
-│
 ├── storage/
-│
 ├── tests/
+│
+├── .streamlit/
+│   └── config.toml
 │
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -335,7 +406,7 @@ SecureFile/
 └── README.md
 ```
 
-**Note:** The project may contain additional files created during development or application use.
+**Note:** The project may contain additional files created during development or application use. The standalone executable is distributed separately through GitHub Releases.
 
 # 10. Dependencies
 
@@ -359,7 +430,9 @@ Pytest is included separately in `requirements-dev.txt` for development and test
 - File integrity verification depends on comparing a calculated hash with a trusted expected hash.
 - A matching hash indicates that the file contents produce the same digest, but does not independently prove who created the file.
 - The `.venv` directory is not included in the project submission because it can be recreated using the installation instructions.
-- Generated reports and downloaded files may be stored in the project's designated folders.
+- Generated reports and downloaded files are stored in the application's designated data folders.
+- The standalone EXE is intended for Windows. Running from source code is the alternative for other supported operating systems.
+- The standalone EXE and the source code use the same SecureFile application functionality.
 
 # 12. Conclusion
 

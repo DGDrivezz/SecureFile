@@ -1,11 +1,9 @@
 
 import streamlit as st
-from pathlib import Path
 
 from core.downloader import download_file
+from core.paths import DOWNLOAD_FOLDER
 
-
-DOWNLOAD_FOLDER = Path("storage/downloads")
 
 ALGORITHMS = [
     "SHA-256",
@@ -462,7 +460,7 @@ def show_download_manager():
                         font-size: 10px;
                         margin-top: 5px;
                     ">
-                        storage/downloads
+                        SecureFile local storage
                     </div>
                     """)
 

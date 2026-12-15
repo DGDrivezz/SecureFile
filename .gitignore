@@ -1,4 +1,3 @@
-
 # Python environments
 .venv/
 venv/
@@ -27,3 +26,10 @@ storage/temporary/*
 *.tmp
 *.log
 .DS_Store
+
+# PyInstaller build files
+build/
+dist/
+
+# Standalone executable - uploaded through GitHub Releases
+SecureFile.exe

@@ -2,17 +2,17 @@
 import sqlite3
 import json
 
-from pathlib import Path
 from datetime import datetime
 from contextlib import contextmanager
 
-
-DATABASE_PATH = Path(__file__).resolve().parent / "securefile.db"
+from core.paths import DATABASE_PATH, initialize_storage
 
 
 @contextmanager
 def get_connection():
     """Create, manage, and safely close a database connection."""
+
+    initialize_storage()
 
     connection = sqlite3.connect(
         DATABASE_PATH,
@@ -51,7 +51,6 @@ def initialize_database():
             )
         """)
 
-        # Check whether an older database needs migration.
         cursor.execute("PRAGMA table_info(analyses)")
 
         columns = [
@@ -66,7 +65,6 @@ def initialize_database():
                 ADD COLUMN analysis_name TEXT
             """)
 
-        # Give older records a usable display name.
         cursor.execute("""
             UPDATE analyses
             SET analysis_name = filename
@@ -119,7 +117,6 @@ def save_analysis(
 
 
 def decode_json(value):
-    """Safely decode JSON stored in the database."""
 
     try:
         return json.loads(value)
