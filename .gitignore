@@ -1,0 +1,29 @@
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE files
+.vscode/
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Local database and generated data
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+storage/downloads/*
+storage/temporary/*
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store
