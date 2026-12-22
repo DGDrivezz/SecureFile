@@ -1,7 +1,7 @@
-
 import streamlit as st
 import os
 from pathlib import Path
+from core.paths import REPORT_FOLDER
 
 
 def show_file_analysis(
@@ -251,6 +251,9 @@ def show_file_analysis(
                     st.session_state.saved_analysis_id = None
                     st.session_state.save_name = Path(filename).stem
 
+                    # Clear previous report state.
+                    st.session_state.pop("generated_pdf_report", None)
+
                 st.success("Analysis completed successfully.")
 
             except Exception as error:
@@ -330,11 +333,15 @@ def show_file_analysis(
             font-size: 12px;
             margin-bottom: 13px;
         ">
-            Download your analysis results.
+            Generate and save your reports directly to your computer.
         </div>
         """)
 
         col1, col2 = st.columns(2)
+
+        # =================================================
+        # PDF REPORT
+        # =================================================
 
         with col1:
 
@@ -361,15 +368,127 @@ def show_file_analysis(
                 </div>
                 """)
 
-                st.download_button(
-                    label="Download PDF",
-                    data=generate_pdf_report(
-                        st.session_state.current_analysis
-                    ),
-                    file_name="SecureFile_Report.pdf",
-                    mime="application/pdf",
-                    use_container_width=True
+                default_pdf_name = (
+                    Path(
+                        st.session_state.current_analysis[
+                            "file_info"
+                        ]["filename"]
+                    ).stem + "_Report"
                 )
+
+                pdf_filename = st.text_input(
+                    "Report Name",
+                    value=default_pdf_name,
+                    key="pdf_report_filename"
+                )
+
+                if st.button(
+                    "Generate PDF Report",
+                    type="primary",
+                    width="stretch",
+                    key="generate_pdf_report"
+                ):
+
+                    try:
+
+                        if not pdf_filename.strip():
+                            raise ValueError(
+                                "Please enter a report name."
+                            )
+
+                        safe_name = pdf_filename.strip()
+
+                        if safe_name.lower().endswith(".pdf"):
+                            safe_name = safe_name[:-4]
+
+                        for char in '<>:"/\\|?*':
+                            safe_name = safe_name.replace(char, "_")
+
+                        safe_name = safe_name.strip().rstrip(".")
+
+                        if not safe_name:
+                            raise ValueError(
+                                "Please enter a valid report name."
+                            )
+
+                        with st.spinner("Generating PDF report..."):
+
+                            pdf_data = generate_pdf_report(
+                                st.session_state.current_analysis
+                            )
+
+                        if (
+                            not isinstance(pdf_data, bytes)
+                            or not pdf_data.startswith(b"%PDF")
+                        ):
+                            raise ValueError(
+                                "The report generator did not return a valid PDF file."
+                            )
+
+                        REPORT_FOLDER.mkdir(
+                            parents=True,
+                            exist_ok=True
+                        )
+
+                        pdf_path = (
+                            REPORT_FOLDER / f"{safe_name}.pdf"
+                        )
+
+                        with pdf_path.open("wb") as pdf_file:
+                            pdf_file.write(pdf_data)
+
+                        st.success(
+                            "PDF report saved successfully!"
+                        )
+
+                        st.info(
+                            f"Saved location: {pdf_path}"
+                        )
+
+                    except Exception as error:
+
+                        import traceback
+
+                        st.error(
+                            f"Could not generate PDF report: {error}"
+                        )
+
+                        # Save diagnostic details.
+                        try:
+
+                            local_data = Path(
+                                os.environ.get(
+                                    "LOCALAPPDATA",
+                                    str(Path.home() / "AppData" / "Local")
+                                )
+                            ) / "SecureFile"
+
+                            local_data.mkdir(
+                                parents=True,
+                                exist_ok=True
+                            )
+
+                            with (
+                                local_data / "report_error.log"
+                            ).open(
+                                "a",
+                                encoding="utf-8"
+                            ) as log_file:
+
+                                log_file.write(
+                                    "\n" + "=" * 60 + "\n"
+                                )
+
+                                log_file.write(
+                                    traceback.format_exc()
+                                )
+
+                        except Exception:
+                            pass
+
+        # =================================================
+        # CSV REPORT
+        # =================================================
 
         with col2:
 
@@ -396,15 +515,58 @@ def show_file_analysis(
                 </div>
                 """)
 
-                st.download_button(
-                    label="Download CSV",
-                    data=generate_csv_report(
-                        st.session_state.current_analysis
-                    ),
-                    file_name="SecureFile_Report.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
+                if st.button(
+                    "Generate CSV Report",
+                    type="primary",
+                    width="stretch",
+                    key="generate_csv_report"
+                ):
+
+                    try:
+
+                        with st.spinner("Generating CSV report..."):
+
+                            csv_data = generate_csv_report(
+                                st.session_state.current_analysis
+                            )
+
+                        REPORT_FOLDER.mkdir(
+                            parents=True,
+                            exist_ok=True
+                        )
+
+                        csv_path = (
+                            REPORT_FOLDER / "SecureFile_Report.csv"
+                        )
+
+                        if isinstance(csv_data, str):
+
+                            with csv_path.open(
+                                "w",
+                                encoding="utf-8-sig",
+                                newline=""
+                            ) as csv_file:
+
+                                csv_file.write(csv_data)
+
+                        else:
+
+                            with csv_path.open("wb") as csv_file:
+                                csv_file.write(csv_data)
+
+                        st.success(
+                            "CSV report saved successfully!"
+                        )
+
+                        st.info(
+                            f"Saved location: {csv_path}"
+                        )
+
+                    except Exception as error:
+
+                        st.error(
+                            f"Could not generate CSV report: {error}"
+                        )
 
         # =================================================
         # SAVE ANALYSIS
